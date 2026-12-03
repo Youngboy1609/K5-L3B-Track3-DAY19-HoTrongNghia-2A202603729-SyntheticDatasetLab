@@ -6,10 +6,11 @@ Hai phần: **environment** (task + verifier) và **dataset** (sinh → chấm �
 
 ## Thông tin nhóm
 
-- Tên nhóm (`TenNhom`, không dấu, không khoảng trắng):
-- Lớp: `L3A` / `L3B`
-- Nơi nộp (repo, notebook hoặc thư mục; hình thức tự do, miễn người khác mở ra và hiểu được):
-- Task nhóm chọn:
+- Tên nhóm `HoTrongNghia`
+- Số thành viên 1
+- Lớp `L3B`
+- Nơi nộp dự kiến là repo Day 19 này.
+- Task nhóm chọn là xếp ca cho quán cà phê giả lập bằng model, rồi chấm lịch bằng các ràng buộc xác định.
 
 ## Thành viên
 
@@ -23,7 +24,7 @@ Vai do nhóm tự chia theo hai phần của lab:
 
 | STT | Họ và tên | MSSV | Vai |
 | --: | --------- | ---- | --- |
-|   1 |           |      |     |
+|   1 | Hồ Trọng Nghĩa | 2A202603729 | Environment, verifier, dataset và README |
 |   2 |           |      |     |
 |   3 |           |      |     |
 
@@ -31,16 +32,21 @@ Vai do nhóm tự chia theo hai phần của lab:
 
 Mỗi thành viên tự viết một mục bên dưới (chép mẫu, đổi tiêu đề thành họ tên không dấu và MSSV, ví dụ `## NguyenVanAn-20241234`).
 
-## HoVaTen-MSSV
+## HoTrongNghia-2A202603729
 
 ### Phần việc phụ trách
 
-Phần 1 (environment, verifier) hay phần 2 (sinh, chấm, lọc), và file nào.
+- Environment và verifier trong `environment.py`.
+- Sinh, lọc và đối soát dataset qua `run_lab.py`.
 
 ### Đóng góp cụ thể
 
-Task làm gì và verifier kiểm điều kiện nào. Ca đã thử lừa: verifier chấm gì, vá thế nào nếu lách được. Nếu phụ trách dataset: sinh bao nhiêu, giữ bao nhiêu, vì sao loại. Nếu dùng AI coding assistant, ghi một dòng ở đây và trong README.
+Model phân công người cho ca mở và ca đóng. Verifier kiểm độ phủ ca, giờ rảnh, kỹ năng mở quán, quy tắc tối đa một ca mỗi ngày và hạn mức ca của từng nhân viên. Ca thử lách dùng lịch có đủ số dòng nhưng kê hai lần cùng một ca và bỏ sót ca khác. Verifier trả `FAIL` với lý do `duplicate_slot`.
+
+Batch chính thức dùng ERNIE qua OpenRouter, ghi 24 lượt gồm 18 output chấm được, 9 PASS, 9 FAIL và 6 lỗi API. Mẫu bị loại và lý do nằm trong `data/runs.jsonl`.
+
+AI hỗ trợ triển khai và kiểm thử qua Codex với subagent GPT-6 Luna.
 
 ### Bằng chứng
 
-Đường dẫn file hoặc mã commit. Một lệnh hoặc một lần chạy người khác tính lại được (số sinh, số giữ, số loại). Phần chưa chạy: ghi đúng tình trạng trong mục này và trong README.
+`python -m unittest discover -s tests -v` chạy test offline, gồm cả ca thử lách verifier. `python run_lab.py verify --input data/runs.jsonl` tính lại số liệu. Xem [README](README.md) để tái lập lần chạy.

@@ -1,36 +1,37 @@
-# LAB 19 · Dataset từ environment của bạn
+# LAB 19 · Dataset xếp ca quán cà phê
 
-**Dựng một environment nhỏ có verifier, rồi dùng nó để sinh và lọc một dataset của riêng bạn.**
+Model nhận lịch rảnh, kỹ năng và hạn mức của bốn nhân viên giả lập rồi phân công người cho ca mở và ca đóng. Mỗi đề được sinh từ seed và có ít nhất một lịch hợp lệ. Đề chỉ đưa các ràng buộc cho model. Verifier chấp nhận mọi lịch thỏa luật.
 
-Đề tài, công cụ, model, ngôn ngữ, cách làm: bạn chọn. Không có starter pack, không có bước bắt buộc.
-Nhóm 1–3 người · 105 phút trong buổi · nộp 12:45–13:00.
+## Chạy và kiểm lại
 
-![Task, environment, model, verifier, dataset; thử lừa verifier trước](assets/lab19-loop.svg)
+Yêu cầu Python 3.11. Để sinh dữ liệu, đặt `OPENROUTER_API_KEY` trong môi trường hoặc trong `.env` ở gốc repo. Lần chạy chính thức dùng `baidu/ernie-5.5-flash-preview:free` qua OpenRouter sau khi endpoint Gemma ban đầu trả HTTP 429.
 
-## Hai phần
+```powershell
+python -m unittest discover -s tests -v
+$env:OPENROUTER_MODEL = 'baidu/ernie-5.5-flash-preview:free'
+python run_lab.py generate --output data/runs.jsonl --seed 1900 --tasks 8 --attempts 3
+python run_lab.py verify --input data/runs.jsonl
+```
 
-1. **Environment.** Một chỗ để model làm việc, và code biết thế nào là đúng.
-   Tự hỏi: code chấm được không? Model có lúc đúng lúc sai không? Lừa được verifier không?
-2. **Dataset.** Cho model chạy trong đó nhiều lần, giữ những gì verifier chấp nhận.
+Lệnh `verify` chấm lại offline từ đề và output gốc, in số lượt sinh, giữ, loại và lỗi API. `data/accepted.jsonl` chứa các lịch PASS. Để xuất lại tập PASS, thêm `--accepted` và đường dẫn đến một tệp mới. Các mẫu FAIL kèm mã lý do nằm trong `data/runs.jsonl`.
 
-![Nhiều lượt chạy qua verifier; giữ một phần, phần bị loại có lý do](assets/lab19-funnel.svg)
+## Verifier và thử lách
 
-### Vì sao chọn độ khó ở giữa
+Lịch phải đúng cấu trúc JSON và điền mỗi ca đúng một lần. Người được phân công phải rảnh ở ca đó, có kỹ năng nếu làm ca mở, làm tối đa một ca/ngày và nằm trong số ca tối thiểu/tối đa. Test có hai lịch khác nhau cùng hợp lệ trên một đề.
 
-Task mà model luôn đúng hoặc luôn sai cho cùng một kết quả ở mọi lượt, nên verifier không phân biệt được gì.
-Hình dưới tính tỉ lệ task có cả PASS lẫn FAIL theo pass rate *p* và số lượt *k*: `1 − pᵏ − (1 − p)ᵏ`.
+Ca thử lách gửi **đủ bốn dòng** nhưng lặp `D1_OPEN` và bỏ `D1_CLOSE`. Kiểm tra chỉ đếm dòng sẽ cho qua. Verifier đối chiếu ID ca và trả `FAIL` với lý do `duplicate_slot`.
 
-![Tỉ lệ task có cả PASS lẫn FAIL theo pass rate và số lượt](assets/lab19-passrate.svg)
+## Kết quả và giới hạn
 
-## Nộp ba thứ, kể cả những gì không chạy
+Batch chính thức trên 8 đề, seed `1900–1907`, có **24 lượt, 18 output, 9 giữ, 9 loại và 6 lỗi HTTP 429**. Tỷ lệ PASS là **9/18 = 50%**. API ghi chi phí $0 cho cả 18 output. Hai mươi bốn lượt logic dùng 31 request HTTP tính cả lần thử lại. [Dữ liệu gốc](data/runs.jsonl) · [Mẫu được giữ](data/accepted.jsonl)
 
-![Ba thứ cần nộp: code, dataset, README](assets/lab19-deliverables.svg)
+| Seed | Lượt | Mẫu bị loại vì |
+|---|---:|---|
+| 1900 | 3 | `opening_skill` — ca mở giao cho người thiếu kỹ năng |
+| 1902 | 1 | `double_booked` — một người được xếp hai ca cùng ngày |
+| 1905 | 3 | `shift_quota` — số ca không nằm trong hạn mức |
+| 1907 | 3 | `unavailable` — người được xếp không rảnh ở ca đó |
 
-Miễn phí, máy chấm được, đo trung thực. Không cộng điểm cho dataset lớn. Cách chấm: [RUBRIC.md](RUBRIC.md).
+Chín mẫu giữ có năm cặp đề–lịch riêng biệt. Task dùng bốn nhân viên giả lập, một người mỗi ca và một kỹ năng bắt buộc. Kết quả minh họa việc tuân thủ luật ở quy mô nhỏ và chưa đo mức công bằng hoặc hiệu quả ở lịch thực tế.
 
-## Guide tương tác
-
-Mở [`guide/index.html`](guide/index.html) trong trình duyệt (chạy offline): định hướng hai phần, vài trang
-"hiểu thêm" có tương tác, công cụ, cách nộp, **24 tài liệu đọc thêm** và hỏi đáp.
-
-[![Guide tương tác LAB 19](assets/guide-preview.png)](guide/index.html)
+AI hỗ trợ viết và kiểm thử qua Codex với subagent GPT-6 Luna. [Rubric](RUBRIC.md) · [Guide của lab](guide/index.html) · [Thông tin nhóm](TEAM.md)
